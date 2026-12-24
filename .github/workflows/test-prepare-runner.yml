@@ -14,6 +14,8 @@ on:
 
 jobs:
   test-prepare-runner:
+    # These runner labels and installed tools belong to the upstream repository.
+    if: ${{ github.repository == 'XRPLF/actions' }}
     strategy:
       fail-fast: false
       matrix:
@@ -184,3 +186,23 @@ jobs:
           cargo fmt --version
           cargo llvm-cov --version
           cargo nextest --version
+
+  test-prepare-runner-hosted:
+    if: ${{ github.repository != 'XRPLF/actions' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./prepare-runner
+        with:
+          enable_ccache: false
+      - name: Verify hosted Linux cache setup
+        shell: bash
+        run: |
+          test "$CCACHE_DISABLE" = 1
+          for directory in "$CCACHE_DIR" "$CONAN_HOME"; do
+            test -d "$directory" && test -w "$directory"
+            case "$directory" in
+              "$RUNNER_TEMP"/*) ;;
+              *) echo 'Cache must be outside the checkout, in RUNNER_TEMP'; exit 1 ;;
+            esac
+          done

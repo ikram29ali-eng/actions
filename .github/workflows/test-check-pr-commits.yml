@@ -4,4 +4,7 @@ on:
 
 jobs:
   test-check-pr-commits:
+    permissions:
+      contents: read
+      pull-requests: write
     uses: ./.github/workflows/check-pr-commits.yml

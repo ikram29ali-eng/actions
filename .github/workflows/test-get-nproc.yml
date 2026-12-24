@@ -24,13 +24,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: heavy
-            container: '{ "image": "ghcr.io/xrplf/xrpld/nix-ubuntu:latest" }'
-          - os: heavy-arm64
-            container: '{ "image": "ghcr.io/xrplf/xrpld/nix-ubuntu:latest" }'
-          - os: macos-26-apple-clang-21
-          - os: dev-box-windows-2026
+        # Forks can exercise the same processor-count assertions on a hosted runner.
+        include: ${{ fromJSON(github.repository == 'XRPLF/actions' && '[{"os":"heavy","container":"{\"image\":\"ghcr.io/xrplf/xrpld/nix-ubuntu:latest\"}"},{"os":"heavy-arm64","container":"{\"image\":\"ghcr.io/xrplf/xrpld/nix-ubuntu:latest\"}"},{"os":"macos-26-apple-clang-21"},{"os":"dev-box-windows-2026"}]' || '[{"os":"ubuntu-latest"}]') }}
 
     runs-on: ${{ matrix.os }}
     container: ${{ matrix.container != '' && fromJson(matrix.container) || null }}
