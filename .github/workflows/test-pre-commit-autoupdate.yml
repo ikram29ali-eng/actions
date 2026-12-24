@@ -15,6 +15,9 @@ on:
 
 jobs:
   test-pre-commit-autoupdate:
+    permissions:
+      contents: write
+      pull-requests: write
     uses: ./.github/workflows/pre-commit-autoupdate.yml
     if: ${{ github.repository == 'XRPLF/actions' }}
     with:
